@@ -1,0 +1,27 @@
+name: Build ManicQuiet
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Unzip the plugin sources
+        run: unzip -q "$(ls *.zip | head -1)" -d src
+      - name: Build every plugin
+        run: |
+          for d in src/*/; do
+            if [ -f "$d/pom.xml" ]; then
+              echo "== Building $d =="
+              (cd "$d" && mvn -B package)
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ManicQuiet
+          path: src/*/target/*.jar
